@@ -1,0 +1,57 @@
+Flylo uses a resampled point grid from Natural Earth land polygons (public domain).
+Data source https://cdn.jsdelivr.net/npm/world-atlas@2/land-110m.json
+world-atlas   https://github.com/topojson/world-atlas/blob/master/LICENSE
+
+Copyright 2013-2019 Michael Bostock
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.
+
+Airline marks belong to their respective owners. Flylo is an independent personal collection app.
+Image sources (substitute IATA airline designator for XX)
+https://www.gstatic.com/flights/airline_logos/70px/XX.png
+https://images.kiwi.com/airlines/64/XX.png
+Membership references
+https://www.singaporeair.com/en_UK/nz/plan-travel/partner-airlines/star-alliance/
+https://www.oneworld.com/members
+https://www.skyteam.com/en/about/
+Additional PNG fallback https://pics.avs.io/100/100/XX.png
+Equipment designator references
+https://aviation-prep.byte47.com/reference/aircraft/
+https://www.checktheseat.com/tools/equipment-codes
+
+Frequent flyer program references
+https://easternmiles.ceair.com/member/huiyuanshouce/app/zlxz/vipRight2.html
+https://armenia.airfrance.com/information/aeroport/skypriority
+https://www.oneworld.com/travel-benefits
+https://www.singaporeair.com/en_UK/id/plan-travel/partner-airlines/star-alliance/
+
+Statistics trademarks belong to their respective owners. No affiliation is implied.
+Airbus and Boeing vector marks (Simple Icons via Ticons, monochrome)
+https://ticons.ticnob.com/icons/airbus
+https://ticons.ticnob.com/icons/boeing
+Alliance references and optional build-time images
+https://soaringsymbols.org/alliances/star-alliance
+https://soaringsymbols.org/alliances/skyteam
+https://soaringsymbols.org/alliances/oneworld
+https://soaringsymbols.org/docs/api
+
+Manufacturer trademarks belong to their respective owners. Optional build-time image sources (review rights before distribution)
+Embraer https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Embraer_logo.svg/330px-Embraer_logo.svg.png
+ATR https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/ATR_logo_2015.svg/330px-ATR_logo_2015.svg.png
+Sukhoi https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Sukhoi_logo.svg/330px-Sukhoi_logo.svg.png
+COMAC https://thumb.wikimedia.org/wikipedia/en/thumb/c/c1/Commercial_Aircraft_Corporation_of_China_logo.svg/330px-Commercial_Aircraft_Corporation_of_China_logo.svg.png
+
+0.11 embedded PNG images from Flightradar24 and Wikimedia. Per-code source URLs in LogoSources.txt. No endorsement or redistribution rights implied. Some images converted from WebP or resized. Review rights before publishing.
+
+0.12: additional Safarilink, Cessna and Bombardier artwork listed in LogoSources.txt. Background removal for B7, Y8, 7G and PW. Monochrome variants for contrast on dark surfaces.
+0.13: Air Koryo, Boutique Air, Pilatus, McDonnell Douglas and UAC Tupolev marks listed in LogoSources.txt. Alliance graphics adapted for monochrome use.

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>NSFaceIDUsageDescription</key><string>验证本机机主身份，保护你的飞行记录和会员卡。</string>
+<key>FlyloGoogleClient</key><string>$(FLYLO_GOOGLE_ID).apps.googleusercontent.com</string>
+<key>CFBundleURLTypes</key><array><dict><key>CFBundleTypeRole</key><string>Editor</string><key>CFBundleURLSchemes</key><array><string>com.googleusercontent.apps.$(FLYLO_GOOGLE_ID)</string></array></dict></array>
+</dict></plist>

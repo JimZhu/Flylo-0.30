@@ -1,0 +1,3 @@
+date,flight,from,to,airline,aircraft,seat,departure_terminal,arrival_terminal,registration
+2025-11-08,MU523,PVG,NRT,中国东方航空,A330,32A,T1,T2,
+2025-11-20,NH008,NRT,SFO,全日空,B777,18F,T1,I,

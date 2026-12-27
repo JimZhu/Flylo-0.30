@@ -1,0 +1,107 @@
+Flylo 0.24   •   离线航空资料库
+整理日期 2026-12-22
+
+本机资料用于个人回忆与航班归档，不用于导航、值机或判断机场是否在运营。包含历史站点、小型机场和非定期客运设施。三字标识来自公开汇总，并非 IATA 官方授权名录。另含通航标识 A41、A61。四字代码仅用于没有三字标识的站点或辅助检索。航司代码存在复用，历史记录的年份来自资料源，不能替代实际航班查询。
+
+资料来源与改动
+• OurAirports, public domain. https://ourairports.com/data/ — airports.csv，选取地名、国家或地区、坐标和代码并合并其他来源。
+• Mike Borsetti / airportsdata, MIT. https://github.com/mborsetti/airportsdata — 机场与时区。缺失值参考 OpenTravelData、时区边界及已知机场信息。时差按 iOS 本地系统时区数据库计算。
+• OpenTravelData contributors, CC BY 4.0. https://github.com/opentraveldata/opentraveldata — optd_por_public.csv、optd_airlines.csv、optd_aircraft.csv。筛选、简化、翻译、合并历史代码与商业机型别名。https://creativecommons.org/licenses/by/4.0/
+• GeoNames, CC BY 4.0. https://download.geonames.org/export/dump/ — cities1000 城市别名，转为简体，按地点编号选用。https://creativecommons.org/licenses/by/4.0/
+• Timeon1 / TMC_Dataset, MIT. https://github.com/Timeon1/TMC_Dataset — 部分中文航司及机场名称，调整名称和格式。
+• umpirsky/country-list https://github.com/umpirsky/country-list — 中文地区名。
+• 少量时区经 tzfpy / timezone-boundary-builder 推算，边界数据来源 OpenStreetMap contributors, ODbL 1.0. https://www.openstreetmap.org/copyright
+• Ted Toporkov, icao-aircraft-types 1.1.0. https://github.com/tedtop/icao-aircraft-types — 代码为 MIT，原始机型资料来自 ICAO Doc 8643，https://doc8643.icao.int/ 。同一代码归并型号名称，部分制造商作中文展示。ICAO 出版资料与第三方标识的权利归原权利人，项目仅供本地测试，正式分发前需进一步确认数据许可。
+• 呼和浩特机场转场日期参考中国东方航空公告 https://global.ceair.com/global/static/Announcement/AnnouncementMessage/notices/202611/t20261119_30722.html
+
+以下为相关许可原文
+
+The MIT License (MIT)
+
+Copyright (c) 2020- Mike Borsetti <mike@borsetti.com>
+
+This project includes data from https://github.com/mwgg/Airports Copyright
+(c) 2014 mwgg
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+MIT License
+
+Copyright (c) 2024 YanWei
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+Copyright (c) Saša Stamenković <umpirsky@gmail.com>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is furnished
+to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+MIT License
+
+Copyright (c) 2026 Ted Toporkov
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+0.30 · OurAirports CN (public domain) https://ourairports.com/countries/CN/airports.csv · GPS identifiers, not asserted as ICAO or IATA. ZUXJ ZYFK ZYGH ZSFD ZUSN ZBTG ZLPC ZYFX ZGYJ ZGLD ZYNJ ZUBC ZSYH. For collections only.

@@ -1,0 +1,7 @@
+* text=auto
+*.swift text eol=lf
+*.sh text eol=lf
+*.png binary
+*.xlsx binary
+*.gif binary
+*.jpg binary
