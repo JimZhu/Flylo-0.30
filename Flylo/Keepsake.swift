@@ -272,7 +272,10 @@ enum FlightTable {
     return data
   }
   static func csv(_ list: [Flight]) -> Data {
-    let body = rows(list).map { row in
+    csvRows(rows(list))
+  }
+  static func csvRows(_ table: [[String]]) -> Data {
+    let body = table.map { row in
       row.map { v -> String in
         let clean = v.components(separatedBy: .newlines).joined(separator: " ").trimmingCharacters(
           in: .whitespaces)

@@ -427,7 +427,40 @@ import SwiftUI
       "OK: 0.27 multiple segments, repairs, ambiguity, HTML, barcode/date checks, OCR normalization, table round trip and history model"
     )
   }
+  @MainActor static func check031() throws {
+    let rows = Flight.samples
+    var a = rows[0]
+    a.trip = "旅行分组"
+    a = a.assigning("=项目,A").revised([
+      "passenger":"PRIVATE_NAME", "member":"PRIVATE_MEMBER", "star029":"1",
+      "fare031":"12.30", "claim031":"已提交", "purpose031":"勘景"
+    ])
+    a.log.values["NOTE"]="PRIVATE_NOTE"
+    let b = rows[1].assigning(a.production).revised(["fare031":"0.10","claim031":"已报销"])
+    let c = rows[2].assigning(a.production).revised([
+      "fare031":"120","currency031":"USD","claim031":"无需报销"
+    ])
+    let d = rows[3].assigning(a.production)
+    let report = ProductionReport([a,b,c,d])
+    precondition(report.totals == ["CNY":Decimal(124)/10,"USD":120])
+    precondition(report.pending == ["CNY":Decimal(123)/10] && report.missing == 1)
+    precondition(report.hours.minutes == AirTotals([a,b,c,d]).minutes)
+    precondition(ProductionReport.amount("12,30") == Decimal(123)/10)
+    for invalid in ["-1","1.123","1,234.56","1e3",""] {
+      precondition(ProductionReport.amount(invalid) == nil)
+    }
+    let csv=String(decoding:report.csv,as:UTF8.self)
+    precondition(!csv.contains("PRIVATE_") && csv.contains("'=项目,A"))
+    let restored = try JSONDecoder().decode(Flight.self,from:JSONEncoder().encode(a))
+    precondition(restored.production == a.production && restored.fareText == "12.30")
+    let clear = restored.assigning("")
+    precondition(clear.production.isEmpty && clear.fareText.isEmpty && clear.starred)
+    precondition(clear.trip == "旅行分组" && clear.purpose == "拍摄" && clear.claimState == "待整理")
+    precondition(ProductionReport([]).totals.isEmpty)
+    print("OK: 0.31 projects, separate currencies, pending fares, CSV redaction and archive round trip")
+  }
   @MainActor static func main() throws {
+    try check031()
     let rows030 = Flight.samples
     for k in Atlas.gaKeys {
       precondition(Atlas.identify(k)?.code == k && Port.all[k]?.zone != nil,k)

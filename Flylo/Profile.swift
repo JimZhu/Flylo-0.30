@@ -78,6 +78,9 @@ import SwiftUI
             Label("飞行收藏", systemImage: "medal")
           }
           StoryLink(store:store)
+          NavigationLink { ProductionCenter(store: store) } label: {
+            Label("项目差旅", systemImage: "film.stack")
+          }
           NavigationLink {
             TripsCenter(store: store)
           } label: {
@@ -131,7 +134,7 @@ import SwiftUI
           }
         }
         Section {
-          LabeledContent("Flylo", value: "0.30")
+          LabeledContent("Flylo", value: "0.31")
           LabeledContent("作者", value: "Jim Zhu")
           Text("资料默认保存在本机，可选择同步到个人 iCloud。会员权益仅作纪念，不用于值机或登机。").font(.footnote).foregroundStyle(
             .secondary)
