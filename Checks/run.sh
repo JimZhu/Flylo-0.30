@@ -1,6 +1,7 @@
 #!/bin/bash
 set -eu
 cd "$(dirname "$0")/.."
+xcrun swift Checks/CheckChangelog.swift
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 cp Flylo/BrandPack.json Flylo/AllianceMarks.json Flylo/World.json "$tmp/"
