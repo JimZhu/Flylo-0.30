@@ -42,9 +42,9 @@ struct RootView: View {
       Starfield().ignoresSafeArea()
       Group {
         if #available(iOS 27.1, *) {
-          DuoHost(store: store, screen: $screen, entering: welcome && !skip)
+          AdaptiveHost(store: store, screen: $screen, entering: welcome && !skip)
         } else {
-          Home(store: store, screen: $screen, isVisible: !welcome || skip)
+          Home(store: store, screen: $screen, isVisible: !welcome || skip, phone: UIDevice.current.userInterfaceIdiom == .phone)
             .padding(.horizontal, 12).padding(.vertical, 6)
         }
       }

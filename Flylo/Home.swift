@@ -68,6 +68,9 @@ struct Home: View {
   @GestureState private var pinch = 1.0
   @LocalState private var byDate = true
   @LocalState private var pulse = 0
+  let phone: Bool
+  @LocalState private var focusWallet = false
+  @LocalState private var dividerDrag: CGFloat = 0
   var isVisible = true
   let verticalTools: Bool
   let topTools: Bool
@@ -75,8 +78,9 @@ struct Home: View {
   init(
     store: Archive, screen: Binding<Screen?>, verticalTools: Bool = false, topTools: Bool = false,
     bend: Double = 0,
-    isVisible: Bool = true
+    isVisible: Bool = true, phone: Bool = false
   ) {
+    self.phone = phone
     self.isVisible = isVisible
     _progress = State(initialValue: isVisible ? 1 : 0)
     self.verticalTools = verticalTools
@@ -118,19 +122,41 @@ struct Home: View {
   }
   var body: some View {
     GeometryReader { geo in
-      let layout = Panels(geo.size, division: divide(geo))
-      ZStack {
-        sky(layout.earth.size).placed(layout.earth)
-        Wallet(
-          store: store, screen: $screen, byDate: $byDate,
-          wide: layout.wide && (layout.wallet.height >= 440 || verticalTools || divide(geo) != nil),
-          height: layout.wallet.height, select: select
-        )
-        .rotation3DEffect(.degrees(-4 * bend), axis: (0, 1, 0), anchor: .leading, perspective: 0.28)
-        .shadow(color: Color.ember.opacity(0.13 * bend), radius: 22)
-        .placed(layout.wallet)
+      if phone {
+        let p = PhoneLayout(geo.size, focus: focusWallet, translation: dividerDrag)
+        ZStack {
+          sky(p.earth.size).placed(p.earth)
+          if !p.landscape {
+            LinearGradient(
+              colors: [.clear, Color.night.opacity(0.30), .clear], startPoint: .top,
+              endPoint: .bottom
+            )
+            .frame(height: 36).position(x: p.wallet.midX, y: p.wallet.minY).allowsHitTesting(false)
+          }
+          PhoneWallet(
+            store: store, screen: $screen, byDate: $byDate, focus: $focusWallet, drag: $dividerDrag,
+            landscape: p.landscape, select: select
+          ).placed(p.wallet)
+          PhoneDock(store: store, screen: $screen, landscape: p.landscape).placed(p.dock)
+        }.onChange(of: p.landscape) { _, _ in dividerDrag = 0 }
+      } else {
+        let layout = Panels(geo.size, division: divide(geo))
+        ZStack {
+          sky(layout.earth.size).placed(layout.earth)
+          Wallet(
+            store: store, screen: $screen, byDate: $byDate,
+            wide: layout.wide
+              && (layout.wallet.height >= 440 || verticalTools || divide(geo) != nil),
+            height: layout.wallet.height, select: select
+          )
+          .rotation3DEffect(
+            .degrees(-4 * bend), axis: (0, 1, 0), anchor: .leading, perspective: 0.28
+          )
+          .shadow(color: Color.ember.opacity(0.13 * bend), radius: 22)
+          .placed(layout.wallet)
+        }
+        .animation(reduce ? nil : .spring(duration: 0.53, bounce: 0.09), value: layout.wide)
       }
-      .animation(reduce ? nil : .spring(duration: 0.53, bounce: 0.09), value: layout.wide)
     }
     .foregroundStyle(.white)
 
@@ -158,13 +184,29 @@ struct Home: View {
       if !topTools {
         HStack(spacing: 6) {
           if size.width > 240 || verticalTools { BadgeIcon() }
-          if size.width > 354 || (verticalTools && size.width > 165) {
+          if phone || size.width > 354 || (verticalTools && size.width > 165) {
             Text("Flylo").font(.system(size: 24, weight: .semibold, design: .rounded)).tracking(
               -0.7)
           }
           Spacer(minLength: 1)
-          SearchLaunch(full: size.width >= (verticalTools ? 285 : 482)) { screen = .search }
-          if !verticalTools {
+          if phone && store.showcasing {
+            Button {
+              store.switchSpace(false)
+            } label: {
+              Label("退出演示", systemImage: "arrow.uturn.left")
+                .font(.system(size: 12, weight: .semibold)).fixedSize()
+                .foregroundStyle(Color.ember).padding(.horizontal, 9).frame(height: 32)
+                .background(Color.ember.opacity(0.12), in: Capsule())
+                .frame(height: 44).contentShape(Rectangle())
+            }.buttonStyle(.plain).accessibilityLabel("退出演示，返回我的飞行")
+          }
+          SearchLaunch(
+            full: size.width
+              >= (phone && store.showcasing ? 338 : (verticalTools || phone ? 285 : 482))
+          ) {
+            screen = .search
+          }
+          if !verticalTools && !phone {
             RoundAction("chart.bar", "统计") { screen = .stats }
             RoundAction("rectangle.stack", "收藏夹") { screen = .list }
             RoundAction("plus", "添加航班") { screen = .add }
@@ -173,7 +215,7 @@ struct Home: View {
         }.padding(.horizontal, 3).frame(height: 50)
       }
 
-      if store.showcasing {
+      if store.showcasing && !phone {
         Button {
           store.switchSpace(false)
         } label: {
@@ -181,7 +223,7 @@ struct Home: View {
             .foregroundStyle(Color.ember).padding(.horizontal, 12).frame(minHeight: 36).background(
               Color.ember.opacity(0.12), in: Capsule())
         }
-      } else if !compact {
+      } else if !compact && !store.showcasing {
         HStack {
           Text(
             "\(store.flights.count) 次飞行   /   \(store.flights.reduce(0){ $0+$1.distance }.formatted()) km"

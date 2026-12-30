@@ -57,6 +57,18 @@ struct ProductionReport {
     pending = due
     missing = empty
   }
+  func filtered(status: String, currency: String) -> ProductionReport {
+    ProductionReport(
+      rows.filter { f in
+        guard currency.isEmpty || f.costCurrency == currency else { return false }
+        switch status {
+        case "": return true
+        case "待结清": return ["待整理", "待报销", "已提交"].contains(f.claimState)
+        case "未填金额": return Self.amount(f.fareText) == nil
+        default: return f.claimState == status
+        }
+      })
+  }
   var csv: Data {
     var table = [["项目", "日期", "航班号", "出发", "到达", "用途", "里程 km", "飞行分钟", "币种", "机票金额", "报销状态"]]
     for f in rows {
@@ -212,22 +224,44 @@ struct ProductionReport {
     let name: String
     @LocalState private var exporting = false
     @LocalState private var issue = ""
-    @LocalState private var pendingOnly = false
+    @LocalState private var status = ""
+    @LocalState private var currency = ""
+    @LocalState private var exportData = Data()
     var body: some View {
-      let report = ProductionReport(store.flights.filter { $0.production == name })
+      let all = ProductionReport(store.flights.filter { $0.production == name })
+      let report = all.filtered(status: status, currency: currency)
+      let filtered = !status.isEmpty || !currency.isEmpty
       List {
-        if let first = report.rows.first {
+        if let first = all.rows.first {
           Section {
-            AlbumGlobe(list: report.rows, focus: first.focus)
-            LabeledContent("航段", value: "\(report.rows.count) 段 · \(report.km.formatted()) km")
+            AlbumGlobe(list: all.rows, focus: first.focus)
+            LabeledContent("航段", value: "\(all.rows.count) 段 · \(all.km.formatted()) km")
             LabeledContent(
-              "飞行时长", value: report.hours.valid > 0 ? AirTime.format(report.hours.minutes) : "待补时刻")
-            if report.hours.valid < report.rows.count {
-              Text("未计入 \(report.rows.count-report.hours.valid) 段缺少完整时刻的航班").font(.caption)
+              "飞行时长", value: all.hours.valid > 0 ? AirTime.format(all.hours.minutes) : "待补时刻")
+            if all.hours.valid < all.rows.count {
+              Text("未计入 \(all.rows.count-all.hours.valid) 段缺少完整时刻的航班").font(.caption)
             }
             NavigationLink("管理航段与项目名称") { ProductionPicker(store: store, name: name) }
           }
           Section {
+            Picker("报销进度", selection: $status) {
+              Text("全部").tag("")
+              ForEach(["待结清", "未填金额", "待整理", "待报销", "已提交", "已报销", "无需报销"], id: \.self) { Text($0) }
+            }
+            Picker("币种", selection: $currency) {
+              Text("全部币种").tag("")
+              ForEach(
+                Set(all.rows.map(\.costCurrency)).union([currency]).subtracting([""]).sorted(),
+                id: \.self
+              ) { Text($0) }
+            }
+            if filtered {
+              Button("清除筛选") {
+                status = ""
+                currency = ""
+              }
+            }
+            LabeledContent("符合条件", value: "\(report.rows.count) / \(all.rows.count) 段")
             ForEach(report.totals.keys.sorted(), id: \.self) { currency in
               LabeledContent(
                 currency, value: ProductionReport.display(report.totals[currency] ?? 0))
@@ -240,21 +274,24 @@ struct ProductionReport {
               Text("还有 \(report.missing) 段未填写金额").foregroundStyle(.secondary)
             }
             Button {
+              issue = ""
+              exportData = report.csv
               exporting = true
             } label: {
-              Label("导出全部航段明细 · CSV", systemImage: "square.and.arrow.up")
+              Label(
+                filtered ? "导出筛选结果 · CSV" : "导出全部航段明细 · CSV", systemImage: "square.and.arrow.up")
             }
+            .disabled(report.rows.isEmpty)
             if !issue.isEmpty { Text(issue).foregroundStyle(.red) }
           } header: {
             Text("机票费用")
           } footer: {
-            Text("各币种分别汇总。待结清包含待整理、待报销和已提交。导出包含项目名称、行程和费用，不含乘客姓名、会员号或私人笔记。")
+            Text(
+              "筛选仅影响费用、下方列表与导出，地图仍显示整个项目。各币种分别汇总。待结清包含待整理、待报销和已提交。导出包含项目名称、行程和费用，不含乘客姓名、会员号或私人笔记。")
           }
           Section("航段费用") {
-            Toggle("只看待结清", isOn: $pendingOnly)
-            ForEach(
-              report.rows.filter { !pendingOnly || !["已报销", "无需报销"].contains($0.claimState) }
-            ) { f in
+            if report.rows.isEmpty { Text("没有符合条件的航段").foregroundStyle(.secondary) }
+            ForEach(report.rows) { f in
               NavigationLink {
                 ProductionFare(store: store, flight: f)
               } label: {
@@ -273,7 +310,7 @@ struct ProductionReport {
         }
       }.navigationTitle(name).navigationBarTitleDisplayMode(.inline)
         .fileExporter(
-          isPresented: $exporting, document: ProductionCSV(report.csv),
+          isPresented: $exporting, document: ProductionCSV(exportData),
           contentType: .commaSeparatedText, defaultFilename: "Flylo-Project"
         ) { result in if case .failure(let error) = result { issue = error.localizedDescription } }
     }

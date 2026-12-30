@@ -442,6 +442,14 @@ import SwiftUI
     ])
     let d = rows[3].assigning(a.production)
     let report = ProductionReport([a,b,c,d])
+    let pending = report.filtered(status:"待结清",currency:"CNY")
+    precondition(Set(pending.rows.map(\.id)) == Set([a.id,d.id]))
+    precondition(pending.missing==1 && pending.totals==["CNY":Decimal(123)/10])
+    precondition(report.filtered(status:"未填金额",currency:"").rows == [d])
+    precondition(report.filtered(status:"已报销",currency:"USD").rows.isEmpty)
+    let single=report.filtered(status:"无需报销",currency:"USD")
+    precondition(single.rows==[c] && String(decoding:single.csv,as:UTF8.self).components(separatedBy:"\r\n").count==2)
+    precondition(report.filtered(status:"",currency:"").rows==report.rows)
     precondition(report.totals == ["CNY":Decimal(124)/10,"USD":120])
     precondition(report.pending == ["CNY":Decimal(123)/10] && report.missing == 1)
     precondition(report.hours.minutes == AirTotals([a,b,c,d]).minutes)
@@ -461,6 +469,28 @@ import SwiftUI
   }
   @MainActor static func main() throws {
     try check031()
+    var count032=0
+    for (width,height) in [(320,548),(375,734),(390,763),(393,759),(402,778),(414,814),(428,845),(430,839),(440,860),(680,315),(730,354),(840,404)] {
+      let size=CGSize(width:width-24,height:height-12)
+      let bounds=CGRect(origin:.zero,size:size)
+      precondition(!PhoneLayout.prefersOriginal(phone:true,hinge:false,side:false,division:false,viewport:size))
+      for flag in 0..<4 {
+        precondition(PhoneLayout.prefersOriginal(phone:flag != 0,hinge:flag==1,side:flag==2,division:flag==3,viewport:size))
+      }
+      for focus in [false,true] {
+        for drag in stride(from:-500,through:500,by:10) {
+          let p=PhoneLayout(size,focus:focus,translation:CGFloat(drag))
+          precondition([p.earth,p.wallet,p.dock].allSatisfy{bounds.contains($0)})
+          precondition(!p.earth.intersects(p.wallet) && !p.dock.intersects(p.wallet) && !p.dock.intersects(p.earth))
+          precondition(p.dock.height>=44 && p.wallet.height>=200 && p.earth.height>=180)
+          if width<height {precondition(p.earth.maxY==p.wallet.minY)}
+          else {precondition(p.earth.maxX<p.wallet.minX)}
+          count032+=1
+        }
+      }
+    }
+    precondition(PhoneLayout.prefersOriginal(phone:true,hinge:false,side:false,division:false,viewport:CGSize(width:622,height:868)))
+    print("OK: 0.32 phone layouts",count032,"Duo routing, project filters and scoped CSV")
     let rows030 = Flight.samples
     for k in Atlas.gaKeys {
       precondition(Atlas.identify(k)?.code == k && Port.all[k]?.zone != nil,k)
