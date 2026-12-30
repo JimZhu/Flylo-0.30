@@ -508,6 +508,20 @@ import SwiftUI
     }
     let year030=String(first030.day.prefix(4))
     let story=StoryData(rows030,year:year030)
+    if let _ = MemoryBook(StoryData([], year: "")) { preconditionFailure("Empty year") }
+    let memoir = MemoryBook(story)!
+    precondition(memoir.months.reduce(0,+) == story.rows.count)
+    precondition(memoir.ports.map(\.count).reduce(0,+) == story.rows.count * 2)
+    precondition(memoir.far.distance == story.rows.map(\.distance).max())
+    precondition(Chapter.at(3.99) == .first && Chapter.at(4) == .calendar && Chapter.at(28) == .poster)
+    let duplicate = MemoryBook(StoryData([first030,first030], year: ""))!
+    precondition(duplicate.routes.count == 1 && duplicate.data.rows.count == 2)
+    for part in Chapter.allCases {
+      let frame = ImageRenderer(content: MemoryFrame(book: memoir, chapter: part))
+      frame.scale = 3
+      guard let image = frame.cgImage else { preconditionFailure("Missing frame") }
+      precondition(image.width == 1080 && image.height == 1920)
+    }
     precondition(!story.rows.isEmpty && story.rows.allSatisfy{$0.day.hasPrefix(year030)})
     precondition(story.km==story.rows.map(\.distance).reduce(0,+))
     precondition(StoryData([],year:"").rows.isEmpty)

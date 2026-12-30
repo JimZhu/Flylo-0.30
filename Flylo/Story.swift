@@ -84,7 +84,7 @@ struct StoryFrame: View {
 
 enum StoryMovie {
   enum Failure: Error { case unavailable }
-  @MainActor static func gif(_ data: StoryData, rows: [Flight], tick: (Double) -> Void) async throws
+  @MainActor static func gif(_ data: StoryData, rows: [Flight], book: MemoryBook? = nil, tick: (Double) -> Void) async throws
     -> URL
   {
     guard !rows.isEmpty else { throw Failure.unavailable }
@@ -92,7 +92,7 @@ enum StoryMovie {
       "Flylo-" + UUID().uuidString + ".gif")
     var done = false
     defer { if !done { try? FileManager.default.removeItem(at: url) } }
-    let count = rows.count * 20
+    let count = book == nil ? rows.count * 20 : Chapter.duration * 10
     guard
       let dest = CGImageDestinationCreateWithURL(
         url as CFURL, "com.compuserve.gif" as CFString, count, nil)
@@ -102,9 +102,16 @@ enum StoryMovie {
     for i in 0..<count {
       try Task.checkCancellation()
       try autoreleasepool {
-        let renderer = ImageRenderer(
-          content: StoryFrame(
+        let content: AnyView
+        if let book {
+          let step = Chapter.seconds * 10
+          content = AnyView(MemoryFrame(book: book, chapter: Chapter.at(Double(i) / 10),
+            phase: Double(i % step) / Double(step - 1)))
+        } else {
+          content = AnyView(StoryFrame(
             data: data, flight: rows[i / 20], progress: min(1, Double(i % 20) / 17)))
+        }
+        let renderer = ImageRenderer(content: content)
         renderer.scale = 1
         guard let img = renderer.cgImage else { throw Failure.unavailable }
         CGImageDestinationAddImage(
@@ -118,7 +125,7 @@ enum StoryMovie {
     done = true
     return url
   }
-  @MainActor static func write(_ data: StoryData, rows: [Flight], tick: (Double) -> Void)
+  @MainActor static func write(_ data: StoryData, rows: [Flight], book: MemoryBook? = nil, tick: (Double) -> Void)
     async throws -> URL
   {
     guard !rows.isEmpty else { throw Failure.unavailable }
@@ -152,7 +159,7 @@ enum StoryMovie {
     guard writer.startWriting() else { throw writer.error ?? Failure.unavailable }
     writer.startSession(atSourceTime: .zero)
     guard let pool = adapter.pixelBufferPool else { throw Failure.unavailable }
-    let total = rows.count * 48
+    let total = book == nil ? rows.count * 48 : Chapter.duration * 24
     for i in 0..<total {
       try Task.checkCancellation()
       var tries = 0
@@ -168,9 +175,16 @@ enum StoryMovie {
         guard CVPixelBufferPoolCreatePixelBuffer(nil, pool, &ref) == kCVReturnSuccess,
           let pixel = ref
         else { throw Failure.unavailable }
-        let renderer = ImageRenderer(
-          content: StoryFrame(
+        let content: AnyView
+        if let book {
+          let step = Chapter.seconds * 24
+          content = AnyView(MemoryFrame(book: book, chapter: Chapter.at(Double(i) / 24),
+            phase: Double(i % step) / Double(step - 1)))
+        } else {
+          content = AnyView(StoryFrame(
             data: data, flight: rows[i / 48], progress: min(1, Double(i % 48) / 42)))
+        }
+        let renderer = ImageRenderer(content: content)
         renderer.scale = 2
         guard let img = renderer.cgImage else { throw Failure.unavailable }
         guard CVPixelBufferLockBaseAddress(pixel, []) == kCVReturnSuccess else {
@@ -209,13 +223,14 @@ enum StoryMovie {
       NavigationLink {
         Yearbook(store: store)
       } label: {
-        Label("飞行年报与航线回放", systemImage: "play.rectangle")
+        Label("飞行回忆 · 年报与航线回放", systemImage: "play.rectangle")
       }
     }
   }
   struct Yearbook: View {
     @ObservedObject var store: Archive
     @LocalState var year = ""
+    @LocalState private var showMemory = false
     var body: some View {
       let data = StoryData(store.flights, year: year)
       List {
@@ -226,7 +241,24 @@ enum StoryMovie {
           }
         }
         if let f = data.rows.max(by: { $0.distance < $1.distance }) {
-          StoryPlayer(data: data, hero: f).id(year)
+          if let book = MemoryBook(data) {
+            Section {
+              Button { showMemory = true } label: {
+                HStack(spacing: 14) {
+                  Image(systemName: "play.circle.fill").font(.largeTitle).foregroundStyle(Color.ember)
+                  VStack(alignment: .leading, spacing: 5) {
+                    Text("播放飞行回忆").font(.headline)
+                    Text(data.title + " · 7 页 · 28 秒").font(.caption).foregroundStyle(.secondary)
+                  }
+                  Spacer()
+                  Image(systemName: "chevron.right")
+                }.padding(.vertical, 8)
+              }.fullScreenCover(isPresented: $showMemory) { MemoryPlayer(book: book) }
+            } footer: {
+              Text("轻点左右翻页，末页可生成海报。视频含日期、航班号及航线，分享前请核对。")
+            }
+            StoryPlayer(data: data, hero: f, book: book).id(year)
+          }
           Section("年度档案") {
             LabeledContent("最长航段", value: "\(f.from.code) → \(f.to.code) · \(f.distance) km")
             LabeledContent("缺少完整时刻", value: "\(data.rows.count-data.time.valid) 段")
@@ -252,6 +284,7 @@ enum StoryMovie {
   struct StoryPlayer: View {
     let data: StoryData
     let hero: Flight
+    let book: MemoryBook
     @LocalState var t = 0.0
     @LocalState var progress = 0.0
     @LocalState var playing = false
@@ -271,10 +304,14 @@ enum StoryMovie {
         }.pickerStyle(.segmented).onChange(of: report) { playing = false }
         GeometryReader { g in
           let scale = min(g.size.width / 360, g.size.height / 640)
-          StoryFrame(
-            data: data, flight: report ? hero : data.rows[index],
-            progress: report ? 1 : min(1, (t - Double(index) * 2) * 24 / 42), report: report
-          )
+          Group {
+            if report {
+              MemoryFrame(book: book, chapter: .poster)
+            } else {
+              StoryFrame(data: data, flight: data.rows[index],
+                         progress: min(1, (t - Double(index) * 2) * 24 / 42))
+            }
+          }
           .clipShape(RoundedRectangle(cornerRadius: 22)).scaleEffect(scale).position(
             x: g.size.width / 2, y: g.size.height / 2)
         }.frame(height: 414).listRowBackground(Color.clear)
@@ -286,7 +323,7 @@ enum StoryMovie {
             ) { Label("分享年报", systemImage: "square.and.arrow.up") }
           } else {
             Button("生成年报海报") {
-              let r = ImageRenderer(content: StoryFrame(data: data, flight: hero, report: true))
+              let r = ImageRenderer(content: MemoryFrame(book: book, chapter: .poster))
               r.scale = 3
               poster = r.uiImage
               if poster == nil { error = "年报生成失败" }
